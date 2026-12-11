@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f2e9">
+    <meta name="description" content="Practice open-ended social situations. Try the investor lunch, SocialElo’s first text scenario.">
+    <title>SocialElo | How well do you read the room?</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header page-width">
+      <a class="wordmark" href="./" aria-label="SocialElo home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>social<strong>elo</strong></span>
+      </a>
+      <a class="source-link" href="https://github.com/mehmetuzgoren/socialelo">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="layout page-width">
+      <section class="intro" aria-labelledby="headline">
+        <h1 id="headline">How well do you <em>read the room?</em></h1>
+        <p>Practice navigating an open-ended conversation. Say what you’d actually say and see how the scene unfolds.</p>
+        <a class="primary-action" href="#sample">Try the sample <span aria-hidden="true">↘</span></a>
+      </section>
+
+      <section class="scenario" id="sample" aria-labelledby="scenario-title" tabindex="-1">
+        <header class="scene">
+          <div class="scene-meta">
+            <span class="demo-label">Scripted demo</span>
+            <time id="scene-time" datetime="12:55">12:55 PM</time>
+          </div>
+          <h2 id="scenario-title">The investor lunch</h2>
+          <p>A mutual friend set up lunch with Maya, an investor. She has a meeting at one.</p>
+        </header>
+
+        <div class="round">
+          <div class="conversation" id="conversation" role="log" aria-label="Conversation" tabindex="0">
+            <article class="message">
+              <h3>Maya <span class="role">· Investor</span></h3>
+              <p>A team I backed is trying to cut their onboarding time. What’s that been like for your team?</p>
+            </article>
+          </div>
+          <form class="composer" id="reply-form" hidden>
+            <label for="your-reply">Your reply</label>
+            <textarea id="your-reply" rows="2" maxlength="600" placeholder="What would you say?" required></textarea>
+            <div class="composer-actions">
+              <button class="send" type="submit">Send <span aria-hidden="true">↑</span></button>
+            </div>
+          </form>
+          <div class="round-end" id="round-end" hidden>
+            <h3>Lunch is over</h3>
+            <p>What did Maya’s question about onboarding open up? What would you try with another five minutes?</p>
+            <button class="reset" id="reset-round" type="button">Start over <span aria-hidden="true">↺</span></button>
+          </div>
+          <noscript><p class="fallback">Enable JavaScript to try the conversation.</p></noscript>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
