@@ -1,6 +1,8 @@
 # SocialElo
 
-SocialElo is a timed conversation assessment. Choose 10, 20, or 30 minutes to talk with Maya, an investor with another appointment. A separate model request scores replies on reading cues, listening, responding, and adapting over time. The score is a provisional assessment of that round.
+SocialElo is a timed conversation assessment. The 10-minute round starts with a close friend asking whether you trust them completely. The 20-minute round asks you to take a side in a group dispute. The 30-minute round puts a colleague’s confidence at odds with a deadline commitment.
+
+A separate model request scores replies on reading cues, listening, responding, and adapting. The raw rubric midpoint of 50 maps to a reference score of 100. An assumed standard deviation of 15 points maps scores to estimated percentiles using a normal distribution. Pilot data is needed to calibrate the reference scale.
 
 ## Local preview
 

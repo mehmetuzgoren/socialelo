@@ -1,28 +1,20 @@
 import { getRating, getReply, hasAssessmentAPI } from "./assessment-api.js";
+import { scenarios } from "./scenarios.js";
 
 const minimumReplies = 3;
-const durations = new Set([10, 20, 30]);
-const opening = {
-  speaker: "Maya",
-  cue: "Maya puts her phone face down on the table.",
-  line: "A team I backed is trying to cut their onboarding time. What’s that been like for your team?",
-};
-const practiceReplies = [
-  { cue: "She leans in.", line: "They tried a few things that didn’t stick. What did you learn from your first attempt?" },
-  { cue: "She pauses with her glass halfway to her mouth.", line: "I’m still trying to picture it. Can you give me an example?" },
-  { cue: "", line: "The teams I talk to usually have a different answer if I ask what their customers would say. What would yours say?" },
-  { cue: "She nods once, then looks back at you.", line: "If you could find out one thing from another founder in your position, what would it be?" },
-  { cue: "She glances at the clock.", line: "I’ll need to head out soon. Was there anything else you wanted to ask?" },
-];
+const ordinalRule = new Intl.PluralRules("en", { type: "ordinal" });
+const ordinalSuffixes = { one: "st", two: "nd", few: "rd", other: "th" };
 
 const setup = document.querySelector("#setup-screen");
 const assessment = document.querySelector("#assessment-screen");
 const result = document.querySelector("#result-screen");
 const setupForm = document.querySelector("#setup-form");
+const selectedScenario = document.querySelector("#selected-scenario");
 const startButton = document.querySelector("#start-test");
 const startLabel = document.querySelector("#start-label");
 const setupStatus = document.querySelector("#setup-status");
 const scenarioTitle = document.querySelector("#scenario-title");
+const scenarioBrief = document.querySelector("#scenario-brief");
 const roundMode = document.querySelector("#round-mode");
 const clock = document.querySelector("#scene-time");
 const log = document.querySelector("#conversation");
@@ -36,6 +28,7 @@ const resultTime = document.querySelector("#result-time");
 const resultStatus = document.querySelector("#result-status");
 const rating = document.querySelector("#rating");
 const ratingValue = document.querySelector("#rating-value");
+const percentileValue = document.querySelector("#percentile-value");
 const criteria = ["cues", "listening", "responding", "adapting"].map((name) => {
   return document.querySelector("#score-" + name);
 });
@@ -53,6 +46,13 @@ function show(screen) {
 
 function formatTime(seconds) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function formatPercentile(percentile) {
+  if (percentile < 1) return "Below 1st";
+  if (percentile > 99) return "Above 99th";
+  const rank = Math.round(percentile);
+  return rank + ordinalSuffixes[ordinalRule.select(rank)];
 }
 
 function timeLeft(current) {
@@ -97,16 +97,18 @@ function tick(current) {
   if (seconds === 0) finishRound(current);
 }
 
-function startRound(minutes, mode) {
-  const seconds = minutes * 60;
+function startRound(seconds, scenario, mode) {
   round = {
     mode,
     seconds,
+    scenario,
     deadline: Date.now() + seconds * 1000,
     phase: "playing",
     transcript: [],
   };
   const current = round;
+  scenarioTitle.textContent = scenario.title;
+  scenarioBrief.textContent = scenario.brief;
   roundMode.textContent = mode === "ai" ? "AI assessment" : "Scripted practice";
   finishButton.textContent = mode === "ai" ? "Finish test" : "Finish practice";
   roundStatus.textContent = mode === "ai" ? "Send at least three replies for a score." : "";
@@ -116,17 +118,29 @@ function startRound(minutes, mode) {
   form.reset();
   log.replaceChildren();
   show(assessment);
-  appendMessage(current, opening);
+  appendMessage(current, { speaker: scenario.character, ...scenario.opening });
   tick(current);
   current.timer = setInterval(() => tick(current), 500);
   scenarioTitle.focus();
 }
 
+function selectedTimeLimit() {
+  return Number(new FormData(setupForm).get("minutes")) * 60;
+}
+
+function showSelectedScenario() {
+  selectedScenario.textContent = scenarios.get(selectedTimeLimit()).title;
+}
+
+setupForm.addEventListener("change", showSelectedScenario);
+showSelectedScenario();
+
 setupForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const minutes = Number(new FormData(setupForm).get("minutes"));
-  if (!durations.has(minutes) || startButton.disabled || round) return;
-  startRound(minutes, apiReady ? "ai" : "practice");
+  const seconds = selectedTimeLimit();
+  const scenario = scenarios.get(seconds);
+  if (!scenario || startButton.disabled || round) return;
+  startRound(seconds, scenario, apiReady ? "ai" : "practice");
 });
 
 input.addEventListener("input", () => input.setCustomValidity(""));
@@ -148,9 +162,10 @@ form.addEventListener("submit", async (event) => {
   }
 
   const message = appendMessage(current, { speaker: "You", line });
+  const { character, practiceReplies } = current.scenario;
   if (current.mode === "practice") {
     const index = (playerReplies(current) - 1) % practiceReplies.length;
-    appendMessage(current, { speaker: "Maya", ...practiceReplies[index] });
+    appendMessage(current, { speaker: character, ...practiceReplies[index] });
     input.value = "";
     input.focus();
     return;
@@ -160,10 +175,10 @@ form.addEventListener("submit", async (event) => {
   current.replyRequest = request;
   input.readOnly = true;
   sendButton.disabled = true;
-  roundStatus.textContent = "Maya is replying…";
+  roundStatus.textContent = character + " is replying…";
 
   try {
-    const reply = await getReply(current.transcript, timeLeft(current), request.signal);
+    const reply = await getReply(current.transcript, timeLeft(current), current.seconds, request.signal);
     if (current !== round || current.phase !== "playing") return;
     if (timeLeft(current) === 0) {
       finishRound(current);
@@ -182,7 +197,7 @@ form.addEventListener("submit", async (event) => {
     }
     current.transcript.pop();
     message.remove();
-    roundStatus.textContent = "Maya’s reply didn’t come through. You can send your answer again.";
+    roundStatus.textContent = character + "’s reply didn’t come through. You can send your answer again.";
   } finally {
     if (current.replyRequest === request) {
       current.replyRequest = null;
@@ -205,7 +220,8 @@ function finishRound(current) {
   current.replyRequest = null;
   retryRating.hidden = true;
   rating.hidden = true;
-  resultTime.textContent = formatTime(current.timeUsed) + " of " + formatTime(current.seconds) + " used";
+  resultTime.textContent = current.seconds / 60 + "-minute test · "
+    + formatTime(current.timeUsed) + " used";
 
   if (current.mode === "practice") {
     resultTitle.textContent = "Practice complete";
@@ -225,15 +241,15 @@ async function scoreRound(current) {
   if (!current || current.scoreRequest) return;
   const request = new AbortController();
   current.scoreRequest = request;
-  resultTitle.textContent = "Your SocialElo score";
+  resultTitle.textContent = "Your SocialElo result";
   resultStatus.textContent = "Reviewing your replies…";
   retryRating.hidden = true;
 
   try {
     const scored = await getRating(current.transcript, current.timeUsed, current.seconds, request.signal);
     if (current !== round) return;
-    const total = scored.scores.reduce((sum, score) => sum + score, 0);
-    ratingValue.textContent = total;
+    ratingValue.textContent = scored.score;
+    percentileValue.textContent = formatPercentile(scored.percentile);
     criteria.forEach((element, index) => {
       element.textContent = scored.scores[index] + " / 25";
     });
