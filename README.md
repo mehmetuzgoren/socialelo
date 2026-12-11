@@ -5,11 +5,11 @@ SocialElo is a prototype for practicing open-ended social situations. The first 
 ## Local preview
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-Open [localhost:8000](http://localhost:8000). Edit `public/index.html` and `public/styles.css` for the page, or `public/demo.js` for the sample conversation.
+Open [localhost:8000](http://localhost:8000). Edit `docs/index.html` and `docs/styles.css` for the page, or `docs/demo.js` for the sample conversation.
 
 ## Hosting
 
-Cloudflare Pages deploys the `public/` directory directly from GitHub. The project uses the **None** framework preset and an empty build command. Pushes to `dev` create previews. Merges to `main` deploy to [socialelo.com](https://socialelo.com).
+GitHub Pages publishes `docs/` from `main`. Cloudflare manages DNS for [socialelo.com](https://socialelo.com). To update the site, open a pull request into `dev`, then promote the reviewed change to `main`.
