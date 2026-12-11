@@ -12,4 +12,4 @@ Open [localhost:8000](http://localhost:8000). Edit `public/index.html` and `publ
 
 ## Hosting
 
-Cloudflare Workers Builds serves the `public/` directory as static assets. Use `dev` for preview deployments and `main` for [socialelo.com](https://socialelo.com).
+Cloudflare Pages deploys the `public/` directory directly from GitHub. The project uses the **None** framework preset and an empty build command. Pushes to `dev` create previews. Merges to `main` deploy to [socialelo.com](https://socialelo.com).
