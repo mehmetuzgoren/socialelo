@@ -23,21 +23,21 @@ async function request(path, body, signal) {
   return response.json();
 }
 
-export function getReply(transcript, secondsRemaining, signal) {
+export function getReply(transcript, secondsRemaining, timeLimit, signal) {
   const turns = transcript.length <= 24
     ? transcript
     : [...transcript.slice(0, 4), ...transcript.slice(-20)];
-  return request("reply", { secondsRemaining, transcript: turns }, signal);
+  return request("reply", { secondsRemaining, timeLimit, transcript: turns }, signal);
 }
 
 function ratingSample(transcript) {
   const exchanges = [];
-  let maya;
+  let counterpart;
   for (const entry of transcript) {
-    if (entry.speaker === "Maya") {
-      maya = entry;
+    if (entry.speaker !== "You") {
+      counterpart = entry;
     } else {
-      exchanges.push({ maya, participant: entry });
+      exchanges.push({ counterpart, participant: entry });
     }
   }
 

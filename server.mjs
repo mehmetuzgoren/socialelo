@@ -17,6 +17,7 @@ const assets = new Map([
   ["/styles.css", ["styles.css", "text/css"]],
   ["/assessment.js", ["assessment.js", "text/javascript"]],
   ["/assessment-api.js", ["assessment-api.js", "text/javascript"]],
+  ["/scenarios.js", ["scenarios.js", "text/javascript"]],
 ]);
 
 async function handle(request) {

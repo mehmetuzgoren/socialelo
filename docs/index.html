@@ -28,7 +28,7 @@
         <section class="panel setup-panel" aria-labelledby="setup-title">
           <div class="setup-heading">
             <h2 id="setup-title">AI conversation test</h2>
-            <p>Finish an AI round to get a provisional SocialElo score and feedback on your replies.</p>
+            <p>Handle a difficult situation in your own words. Get a SocialElo score, a reference percentile, and feedback on your replies.</p>
           </div>
 
           <form id="setup-form">
@@ -40,6 +40,7 @@
                 <label><input type="radio" name="minutes" value="30"><span><strong>30</strong> minutes</span></label>
               </div>
             </fieldset>
+            <p class="selected-scenario" role="status"><span>Scenario</span> <strong id="selected-scenario">Do you trust me?</strong></p>
             <button class="primary-action start" id="start-test" type="submit" disabled>
               <span id="start-label">Start test</span> <span aria-hidden="true">→</span>
             </button>
@@ -58,8 +59,8 @@
               <time id="scene-time" role="timer">10:00</time>
             </div>
           </div>
-          <h2 id="scenario-title" tabindex="-1">The investor lunch</h2>
-          <p>A mutual friend set up lunch with Maya, an investor. She has another appointment when your time is up.</p>
+          <h2 id="scenario-title" tabindex="-1"></h2>
+          <p id="scenario-brief"></p>
         </header>
 
         <div class="round">
@@ -83,7 +84,11 @@
           <p class="result-status" id="result-status" role="status"></p>
         </header>
         <div id="rating" class="rating" hidden>
-          <p class="rating-total"><strong id="rating-value"></strong><span> / 100</span></p>
+          <dl class="rating-summary" aria-describedby="score-reference">
+            <div><dt>Score</dt><dd id="rating-value"></dd></div>
+            <div><dt>Estimated percentile</dt><dd id="percentile-value"></dd></div>
+          </dl>
+          <p class="helper" id="score-reference">100 is the median of the reference scale. Percentiles use a modeled distribution while we collect pilot data.</p>
           <dl class="criteria">
             <div><dt>Reading cues</dt><dd id="score-cues"></dd></div>
             <div><dt>Listening</dt><dd id="score-listening"></dd></div>
