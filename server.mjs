@@ -1,16 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
-import { assessmentAPI } from "./api/assessment.mjs";
+import { assessmentAPI, assessmentConfig } from "./api/assessment.mjs";
 
 const host = "127.0.0.1";
 const port = Number(process.env.SOCIALELO_PORT ?? 8000);
-const config = {
-  apiKey: process.env.SOCIALELO_MODEL_API_KEY || process.env.OPENAI_API_KEY,
-  url: process.env.SOCIALELO_RESPONSES_URL || "https://api.openai.com/v1/responses",
-  chatModel: process.env.SOCIALELO_CHAT_MODEL || "gpt-6.2-sol",
-  ratingModel: process.env.SOCIALELO_RATING_MODEL || "gpt-6.2-sol",
-};
+const config = assessmentConfig(process.env);
 const assets = new Map([
   ["/", ["index.html", "text/html"]],
   ["/index.html", ["index.html", "text/html"]],

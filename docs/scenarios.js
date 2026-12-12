@@ -1,5 +1,5 @@
 export const scenarios = new Map([
-  [600, {
+  [300, {
     title: "Do you trust me?",
     character: "Maya",
     brief: "Maya is one of your closest friends. Something you told her in confidence got back to a mutual friend. You care about Maya, and right now you don’t fully trust her with private things.",
@@ -29,7 +29,7 @@ export const scenarios = new Map([
       { cue: "They stop typing.", line: "What can I count on you to do if I wait to send this?" },
     ],
   }],
-  [1800, {
+  [2400, {
     title: "The promise you can’t keep",
     character: "Jordan",
     brief: "Jordan covered for you during a difficult launch. They’ve told you privately they can’t keep working at that pace. Your team lead needs a firm commitment for Friday, and Jordan wants you to promise you can both deliver.",
