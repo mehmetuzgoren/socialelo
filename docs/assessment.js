@@ -1,5 +1,5 @@
 import { getRating, getReply, hasAssessmentAPI } from "./assessment-api.js";
-import { scenarios } from "./scenarios.js";
+import { difficultyFor, drawScenario, lastScore, recordScore } from "./selection.js";
 
 const minimumReplies = 3;
 const ordinalRule = new Intl.PluralRules("en", { type: "ordinal" });
@@ -9,7 +9,8 @@ const setup = document.querySelector("#setup-screen");
 const assessment = document.querySelector("#assessment-screen");
 const result = document.querySelector("#result-screen");
 const setupForm = document.querySelector("#setup-form");
-const selectedScenario = document.querySelector("#selected-scenario");
+const difficulty = document.querySelector("#difficulty");
+const previousScore = document.querySelector("#last-score");
 const startButton = document.querySelector("#start-test");
 const startLabel = document.querySelector("#start-label");
 const setupStatus = document.querySelector("#setup-status");
@@ -29,7 +30,7 @@ const resultStatus = document.querySelector("#result-status");
 const rating = document.querySelector("#rating");
 const ratingValue = document.querySelector("#rating-value");
 const percentileValue = document.querySelector("#percentile-value");
-const criteria = ["cues", "listening", "responding", "adapting"].map((name) => {
+const criteria = ["subtext", "listening", "responding", "adapting"].map((name) => {
   return document.querySelector("#score-" + name);
 });
 const evidence = document.querySelector("#evidence");
@@ -74,13 +75,6 @@ function appendMessage(current, message) {
   heading.textContent = entry.speaker;
   article.append(heading);
 
-  if (entry.cue) {
-    const cue = document.createElement("p");
-    cue.className = "cue";
-    cue.textContent = entry.cue;
-    article.append(cue);
-  }
-
   const line = document.createElement("p");
   line.textContent = entry.line;
   article.append(line);
@@ -109,7 +103,8 @@ function startRound(seconds, scenario, mode) {
   const current = round;
   scenarioTitle.textContent = scenario.title;
   scenarioBrief.textContent = scenario.brief;
-  roundMode.textContent = mode === "ai" ? "AI assessment" : "Scripted practice";
+  const modeLabel = mode === "ai" ? "AI assessment" : "Scripted practice";
+  roundMode.textContent = modeLabel + " · " + scenario.difficulty;
   finishButton.textContent = mode === "ai" ? "Finish test" : "Finish practice";
   roundStatus.textContent = mode === "ai" ? "Send at least three replies for a score." : "";
   input.readOnly = false;
@@ -118,29 +113,26 @@ function startRound(seconds, scenario, mode) {
   form.reset();
   log.replaceChildren();
   show(assessment);
-  appendMessage(current, { speaker: scenario.character, ...scenario.opening });
+  appendMessage(current, { speaker: scenario.character, line: scenario.opening });
   tick(current);
   current.timer = setInterval(() => tick(current), 500);
   scenarioTitle.focus();
 }
 
-function selectedTimeLimit() {
-  return Number(new FormData(setupForm).get("minutes")) * 60;
+function showDifficulty() {
+  const score = lastScore();
+  difficulty.textContent = difficultyFor(score);
+  previousScore.textContent = score === null ? "" : "Last score " + score;
 }
 
-function showSelectedScenario() {
-  selectedScenario.textContent = scenarios.get(selectedTimeLimit()).title;
-}
-
-setupForm.addEventListener("change", showSelectedScenario);
-showSelectedScenario();
+showDifficulty();
+window.addEventListener("storage", showDifficulty);
 
 setupForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const seconds = selectedTimeLimit();
-  const scenario = scenarios.get(seconds);
-  if (!scenario || startButton.disabled || round) return;
-  startRound(seconds, scenario, apiReady ? "ai" : "practice");
+  if (startButton.disabled || round) return;
+  const seconds = Number(new FormData(setupForm).get("minutes")) * 60;
+  startRound(seconds, drawScenario(), apiReady ? "ai" : "practice");
 });
 
 input.addEventListener("input", () => input.setCustomValidity(""));
@@ -165,7 +157,7 @@ form.addEventListener("submit", async (event) => {
   const { character, practiceReplies } = current.scenario;
   if (current.mode === "practice") {
     const index = (playerReplies(current) - 1) % practiceReplies.length;
-    appendMessage(current, { speaker: character, ...practiceReplies[index] });
+    appendMessage(current, { speaker: character, line: practiceReplies[index] });
     input.value = "";
     input.focus();
     return;
@@ -178,7 +170,7 @@ form.addEventListener("submit", async (event) => {
   roundStatus.textContent = character + " is replying…";
 
   try {
-    const reply = await getReply(current.transcript, timeLeft(current), current.seconds, request.signal);
+    const reply = await getReply(current, timeLeft(current), request.signal);
     if (current !== round || current.phase !== "playing") return;
     if (timeLeft(current) === 0) {
       finishRound(current);
@@ -246,8 +238,9 @@ async function scoreRound(current) {
   retryRating.hidden = true;
 
   try {
-    const scored = await getRating(current.transcript, current.timeUsed, current.seconds, request.signal);
+    const scored = await getRating(current, request.signal);
     if (current !== round) return;
+    recordScore(scored.score);
     ratingValue.textContent = scored.score;
     percentileValue.textContent = formatPercentile(scored.percentile);
     criteria.forEach((element, index) => {
@@ -276,6 +269,7 @@ restart.addEventListener("click", () => {
   form.reset();
   evidence.textContent = "";
   feedback.textContent = "";
+  showDifficulty();
   show(setup);
   startButton.focus();
 });
