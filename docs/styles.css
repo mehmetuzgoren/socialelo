@@ -212,7 +212,7 @@ button, textarea { font: inherit; }
   outline-offset: 3px;
 }
 
-.selected-scenario {
+.scenario-match {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -221,7 +221,9 @@ button, textarea { font: inherit; }
   font-size: .88rem;
 }
 
-.selected-scenario strong { color: var(--ink); }
+.scenario-match strong { color: var(--ink); }
+
+#last-score { margin-left: auto; }
 
 .primary-action, .secondary-action {
   display: inline-flex;
@@ -339,7 +341,6 @@ button, textarea { font: inherit; }
 }
 
 .message p { margin-top: .22rem; font-size: .94rem; }
-.message .cue { color: var(--secondary); font-style: italic; }
 .player p { white-space: pre-wrap; }
 
 .composer { display: grid; gap: .55rem; }

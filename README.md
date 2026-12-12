@@ -1,8 +1,10 @@
 # SocialElo
 
-SocialElo is a timed conversation assessment. The 5-minute round starts with a close friend asking whether you trust them completely. The 20-minute round asks you to take a side in a group dispute. The 40-minute round puts a colleague’s confidence at odds with a deadline commitment.
+SocialElo is a timed, written conversation assessment. Each 5-, 20-, or 40-minute test draws a random scenario from one of three difficulty levels. You’ll see all five scenarios at your level before any repeats.
 
-A separate model request scores replies on reading cues, listening, responding, and adapting. The raw rubric midpoint of 50 maps to a reference score of 100. An assumed standard deviation of 15 points maps scores to estimated percentiles using a normal distribution. Pilot data is needed to calibrate the reference scale.
+Your last completed score in this browser sets the next difficulty. You start at Standard, move to Advanced at 115, and reach Expert at 130. Practice rounds and unfinished tests don’t affect the score. The browser saves the score and the IDs of scenarios you’ve seen.
+
+A separate model request scores how well you read subtext, listen, respond, and adapt. The raw rubric midpoint of 50 maps to a reference score of 100. An assumed standard deviation of 15 points maps scores to estimated percentiles using a normal distribution. The difficulty thresholds and reference scale are provisional pending pilot data.
 
 ## Local preview
 

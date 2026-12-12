@@ -22,13 +22,13 @@
       <div class="layout" id="setup-screen">
         <section class="intro" aria-labelledby="headline">
           <h1 id="headline">How socially <span>intelligent are you?</span></h1>
-          <p>Navigate an open-ended conversation as time passes. Notice the other person’s mannerisms and what they say, then decide how to respond.</p>
+          <p>Read between the lines and reply in your own words. Get a SocialElo score, an estimated percentile, and feedback on your conversation.</p>
         </section>
 
         <section class="panel setup-panel" aria-labelledby="setup-title">
           <div class="setup-heading">
             <h2 id="setup-title">AI conversation test</h2>
-            <p>Handle a difficult situation in your own words. Get a SocialElo score, a reference percentile, and feedback on your replies.</p>
+            <p>Each test starts with a random scenario. As your score rises, the conversations get harder.</p>
           </div>
 
           <form id="setup-form">
@@ -40,7 +40,10 @@
                 <label><input type="radio" name="minutes" value="40"><span><strong>40</strong> minutes</span></label>
               </div>
             </fieldset>
-            <p class="selected-scenario" role="status"><span>Scenario</span> <strong id="selected-scenario">Do you trust me?</strong></p>
+            <p class="scenario-match" role="status">
+              <span>Difficulty</span> <strong id="difficulty"></strong>
+              <span id="last-score"></span>
+            </p>
             <button class="primary-action start" id="start-test" type="submit" disabled>
               <span id="start-label">Start test</span> <span aria-hidden="true">→</span>
             </button>
@@ -90,7 +93,7 @@
           </dl>
           <p class="helper" id="score-reference">100 is the median of the reference scale. Percentiles use a modeled distribution while we collect pilot data.</p>
           <dl class="criteria">
-            <div><dt>Reading cues</dt><dd id="score-cues"></dd></div>
+            <div><dt>Reading subtext</dt><dd id="score-subtext"></dd></div>
             <div><dt>Listening</dt><dd id="score-listening"></dd></div>
             <div><dt>Responding</dt><dd id="score-responding"></dd></div>
             <div><dt>Adapting over time</dt><dd id="score-adapting"></dd></div>
